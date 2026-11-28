@@ -3,7 +3,6 @@ package com.emcode.taskmanager.mapper;
 import com.emcode.taskmanager.dto.*;
 import com.emcode.taskmanager.model.Project;
 import com.emcode.taskmanager.model.User;
-import com.emcode.taskmanager.repository.TaskRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -13,8 +12,6 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class ProjectMapper {
-    private final TaskRepository taskRepository;
-    private final TaskMapper taskmapper;
 
     public Project toEntity(ProjectCreateRequest request, Project project, User user) {
         project.setTitle(request.title());
@@ -23,8 +20,8 @@ public class ProjectMapper {
         return project;
     }
 
-    public ProjectResponse toResponse(Project project) {
-        return new ProjectResponse(
+    public ProjectBasicResponse toResponse(Project project) {
+        return new ProjectBasicResponse(
                 project.getId(),
                 project.getTitle(),
                 project.getDescription(),
@@ -33,11 +30,7 @@ public class ProjectMapper {
         );
     }
 
-    public ProjectDetailedResponse toDetailedResponse(Project project) {
-        List<TaskResponse> tasks = taskRepository.findAllByProjectId(project.getId())
-                .stream()
-                .map(taskmapper:: toResponse)
-                .toList();
+    public ProjectDetailedResponse toDetailedResponse(Project project, List<TaskResponse> taskResponses) {
 
         return new ProjectDetailedResponse(
                 project.getId(),
@@ -45,7 +38,7 @@ public class ProjectMapper {
                 project.getDescription(),
                 project.getStatus(),
                 project.getUser().getId(),
-                tasks
+                taskResponses
         );
     }
 

@@ -3,7 +3,7 @@ package com.emcode.taskmanager.controller;
 import com.emcode.taskmanager.dto.ProjectCreateRequest;
 import com.emcode.taskmanager.dto.ProjectDetailedResponse;
 import com.emcode.taskmanager.dto.ProjectPutRequest;
-import com.emcode.taskmanager.dto.ProjectResponse;
+import com.emcode.taskmanager.dto.ProjectBasicResponse;
 import com.emcode.taskmanager.service.ProjectService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,8 +22,8 @@ public class ProjectController {
     private final ProjectService projectService;
 
     @PostMapping
-    public ResponseEntity<ProjectResponse> createProject(@Valid @RequestBody ProjectCreateRequest request) {
-        ProjectResponse response = projectService.createProject(request);
+    public ResponseEntity<ProjectBasicResponse> createProject(@Valid @RequestBody ProjectCreateRequest request) {
+        ProjectBasicResponse response = projectService.createProject(request);
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/api/projects/{id}")
                 .buildAndExpand(response.Id())
@@ -32,13 +32,13 @@ public class ProjectController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProjectResponse> getSingleProjectById(@PathVariable Long id) {
+    public ResponseEntity<ProjectBasicResponse> getSingleProjectById(@PathVariable Long id) {
         return ResponseEntity.ok(projectService.findById(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProjectResponse> replaceProject(@PathVariable Long id,
-                                                          @Valid @RequestBody ProjectPutRequest request) {
+    public ResponseEntity<ProjectBasicResponse> replaceProject(@PathVariable Long id,
+                                                               @Valid @RequestBody ProjectPutRequest request) {
         return ResponseEntity.ok(projectService.replaceProject(id, request));
     }
 
@@ -48,7 +48,7 @@ public class ProjectController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ProjectResponse>> getAllProjects() {
+    public ResponseEntity<List<ProjectBasicResponse>> getAllProjects() {
         return ResponseEntity.ok(projectService.findAll());
     }
 }

@@ -2,7 +2,7 @@ package com.emcode.taskmanager.dto;
 
 import com.emcode.taskmanager.model.ProjectStatus;
 
-public record ProjectResponse(
+public record ProjectBasicResponse(
         Long Id,
         String title,
         String description,
