@@ -1,19 +1,22 @@
 package com.emcode.taskmanager.mapper;
 
-import com.emcode.taskmanager.dto.*;
+import com.emcode.taskmanager.dto.ProjectBasicResponse;
+import com.emcode.taskmanager.dto.ProjectCreateRequest;
+import com.emcode.taskmanager.dto.ProjectDetailedResponse;
+import com.emcode.taskmanager.dto.ProjectPutRequest;
 import com.emcode.taskmanager.model.Project;
 import com.emcode.taskmanager.model.User;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 @Component
 @RequiredArgsConstructor
 public class ProjectMapper {
 
-    public Project toEntity(ProjectCreateRequest request, Project project, User user) {
+    private final TaskMapper taskMapper;
+
+    public Project toEntity(ProjectCreateRequest request, User user) {
+        Project project = new Project();
         project.setTitle(request.title());
         project.setDescription(request.description());
         project.setUser(user);
@@ -30,7 +33,7 @@ public class ProjectMapper {
         );
     }
 
-    public ProjectDetailedResponse toDetailedResponse(Project project, List<TaskResponse> taskResponses) {
+    public ProjectDetailedResponse toDetailedResponse(Project project) {
 
         return new ProjectDetailedResponse(
                 project.getId(),
@@ -38,11 +41,13 @@ public class ProjectMapper {
                 project.getDescription(),
                 project.getStatus(),
                 project.getUser().getId(),
-                taskResponses
+                project.getTasks().stream()
+                        .map(taskMapper::toResponse)
+                        .toList()
         );
     }
 
-    public Project update(Project project, @Valid ProjectPutRequest request) {
+    public Project update(Project project, ProjectPutRequest request) {
         project.setTitle(request.title());
         project.setDescription(request.description());
         project.setStatus(request.status());

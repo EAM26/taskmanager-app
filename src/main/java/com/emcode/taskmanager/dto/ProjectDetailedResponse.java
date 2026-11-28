@@ -5,7 +5,7 @@ import com.emcode.taskmanager.model.ProjectStatus;
 import java.util.List;
 
 public record ProjectDetailedResponse(
-        Long Id,
+        Long id,
         String title,
         String description,
         ProjectStatus status,

@@ -26,7 +26,7 @@ public class ProjectController {
         ProjectBasicResponse response = projectService.createProject(request);
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/api/projects/{id}")
-                .buildAndExpand(response.Id())
+                .buildAndExpand(response.id())
                 .toUri();
         return ResponseEntity.created(location).body(response);
     }

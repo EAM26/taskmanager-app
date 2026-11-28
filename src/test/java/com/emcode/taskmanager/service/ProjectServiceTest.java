@@ -3,10 +3,11 @@ package com.emcode.taskmanager.service;
 import com.emcode.taskmanager.dto.*;
 import com.emcode.taskmanager.error.RecordNotFoundException;
 import com.emcode.taskmanager.mapper.ProjectMapper;
-import com.emcode.taskmanager.mapper.TaskMapper;
-import com.emcode.taskmanager.model.*;
+import com.emcode.taskmanager.model.Project;
+import com.emcode.taskmanager.model.ProjectStatus;
+import com.emcode.taskmanager.model.Task;
+import com.emcode.taskmanager.model.User;
 import com.emcode.taskmanager.repository.ProjectRepository;
-import com.emcode.taskmanager.repository.TaskRepository;
 import com.emcode.taskmanager.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,11 +35,6 @@ class ProjectServiceTest {
     ProjectMapper projectMapper;
     @Mock
     UserRepository userRepository;
-    @Mock
-    TaskRepository taskRepository;
-    @Mock
-    TaskMapper taskMapper;
-
     @InjectMocks
     ProjectService projectService;
 
@@ -50,13 +46,9 @@ class ProjectServiceTest {
     Project updatedProject;
     ProjectBasicResponse testProjectBasicResponse;
     ProjectBasicResponse updatedResponse;
-    List<Project> projects;
-    Task firstTask;
-    Task secondTask;
-    List<Task> tasks;
-    TaskResponse firstTaskResponse;
-    TaskResponse secondTaskResponse;
-    List<TaskResponse> taskResponses;
+    List<Project> projects = new ArrayList<>();
+    List<Task> tasks = new ArrayList<>();
+    List<TaskResponse> taskResponses = new ArrayList<>();
     ProjectDetailedResponse projectDetailedResponse;
 
     @BeforeEach
@@ -76,23 +68,12 @@ class ProjectServiceTest {
                 ProjectStatus.COMPLETED, testUser, tasks);
         updatedResponse = new ProjectBasicResponse(1L, "updated project",
                 "description of updated project", ProjectStatus.COMPLETED, testUser.getId());
-        firstTask = new Task(1L, "first task", "first task description", TaskStatus.TODO,
-                false, testProject);
-        secondTask = new Task(2L, "second task", "second task description", TaskStatus.DOING,
-                true, testProject);
-        tasks = new ArrayList<>(List.of(firstTask, secondTask));
-        firstTaskResponse = new TaskResponse(1L, "first task", "first task description",
-                TaskStatus.TODO, false, 1L);
-        secondTaskResponse = new TaskResponse(2L, "second task",
-                "second task description", TaskStatus.DOING, true, 1L);
-        taskResponses = new ArrayList<>(List.of(firstTaskResponse, secondTaskResponse));
-
     }
 
     @Test
     void createProjectAndShouldReturnResponseSuccessfully() {
-        when(userRepository.findById(1L)).thenReturn(Optional.ofNullable(testUser));
-        when(projectMapper.toEntity(testProjectCreateRequest, new Project(), testUser)).thenReturn(projectIdNull);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+        when(projectMapper.toEntity(testProjectCreateRequest, testUser)).thenReturn(projectIdNull);
         when(projectRepository.save(projectIdNull)).thenReturn(testProject);
         when(projectMapper.toResponse(testProject)).thenReturn(testProjectBasicResponse);
 
@@ -112,12 +93,13 @@ class ProjectServiceTest {
                 projectService.createProject(fakeProjectRequest));
 
         assertEquals("User not found: 1000", actualException.getMessage());
+        verify(projectRepository, never()).save(any());
     }
 
     @Test
     void findByIdShouldReturnProjectSuccessfully() {
         Long projectId = 1L;
-        when(projectRepository.findById(projectId)).thenReturn(Optional.ofNullable(testProject));
+        when(projectRepository.findById(projectId)).thenReturn(Optional.of(testProject));
         when(projectMapper.toResponse(testProject)).thenReturn(testProjectBasicResponse);
 
         ProjectBasicResponse actual = projectService.findById(projectId);
@@ -149,35 +131,24 @@ class ProjectServiceTest {
 
         List<ProjectBasicResponse> actual = projectService.findAll();
 
-        assertEquals(2, actual.size());
         assertThat(actual).containsExactlyInAnyOrder(testProjectBasicResponse, secondTestProjectBasicResponse);
-
-
     }
 
     @Test
     void findTasksByProjectIdShouldReturnResponseSuccessfully() {
-        testProject.setTasks(tasks);
         projectDetailedResponse = new ProjectDetailedResponse(testProject.getId(), testProject.getTitle(),
                 testProject.getDescription(), testProject.getStatus(), testProject.getUser().getId(), taskResponses);
-        when(projectRepository.findById(testProject.getId())).thenReturn(Optional.ofNullable(testProject));
-        when(projectMapper.toDetailedResponse(testProject, taskResponses)).thenReturn(projectDetailedResponse);
-        when(taskRepository.findAllByProjectId(testProject.getId())).thenReturn(tasks);
-        when(taskMapper.toResponse(firstTask)).thenReturn(firstTaskResponse);
-        when(taskMapper.toResponse(secondTask)).thenReturn(secondTaskResponse);
+        when(projectRepository.findById(testProject.getId())).thenReturn(Optional.of(testProject));
+        when(projectMapper.toDetailedResponse(testProject)).thenReturn(projectDetailedResponse);
 
         ProjectDetailedResponse actual = projectService.findTasksByProjectId(testProject.getId());
 
-        assertEquals(2, actual.tasks().size());
-        assertThat(actual.tasks()).containsExactlyInAnyOrder(firstTaskResponse, secondTaskResponse);
-        assertEquals(testProject.getId(), actual.Id());
-        assertEquals(testProject.getUser().getId(), actual.userId());
-        assertEquals(testProject.getTitle(), actual.title());
+        assertEquals(projectDetailedResponse, actual);
     }
 
     @Test
     void replaceProjectShouldReturnResponseSuccessfully() {
-        when(projectRepository.findById(testProject.getId())).thenReturn(Optional.ofNullable(testProject));
+        when(projectRepository.findById(testProject.getId())).thenReturn(Optional.of(testProject));
         when(projectMapper.update(testProject, projectPutRequest)).thenReturn(updatedProject);
         when(projectRepository.save(updatedProject)).thenReturn(updatedProject);
         when(projectMapper.toResponse(updatedProject)).thenReturn(updatedResponse);
@@ -203,7 +174,7 @@ class ProjectServiceTest {
 
     @Test
     void testPrivateMethod_getProjectSuccessfully() throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
-        when(projectRepository.findById(1L)).thenReturn(Optional.ofNullable(testProject));
+        when(projectRepository.findById(1L)).thenReturn(Optional.of(testProject));
         Method getProject = ProjectService.class.getDeclaredMethod("getProject", Long.class);
         getProject.setAccessible(true);
 
