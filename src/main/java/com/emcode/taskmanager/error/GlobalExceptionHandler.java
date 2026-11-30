@@ -23,6 +23,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
         String detail = ex.getBindingResult().getFieldErrors().stream()
                 .map(fieldError -> fieldError.getField() + ": " + fieldError.getDefaultMessage())
+                .sorted()
                 .collect(Collectors.joining(", "));
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
