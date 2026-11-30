@@ -1,6 +1,6 @@
 package com.emcode.taskmanager.mapper;
 
-import com.emcode.taskmanager.dto.ProjectResponse;
+import com.emcode.taskmanager.dto.ProjectBasicResponse;
 import com.emcode.taskmanager.dto.UserCreateRequest;
 import com.emcode.taskmanager.dto.UserResponse;
 import com.emcode.taskmanager.model.User;
@@ -16,7 +16,7 @@ public class UserMapper {
     private final ProjectMapper projectMapper;
 
     public UserResponse toResponse(User user) {
-        List<ProjectResponse> projects = user.getProjects()
+        List<ProjectBasicResponse> projects = user.getProjects()
                 .stream()
                 .map(projectMapper:: toResponse)
                 .toList();

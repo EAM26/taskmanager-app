@@ -6,6 +6,6 @@ public record UserResponse(
         Long id,
         String username,
         String email,
-        List<ProjectResponse> projectResponses
+        List<ProjectBasicResponse> projectBasicRespons
 ) {
 }
