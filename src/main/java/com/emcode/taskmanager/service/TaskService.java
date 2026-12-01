@@ -23,9 +23,8 @@ public class TaskService {
     private final ProjectRepository projectRepository;
 
     public TaskResponse createResponse(TaskCreateRequest request) {
-        Project project = projectRepository.findById(request.projectId()).orElseThrow(() ->
-                new RecordNotFoundException("Project not found: " + request.projectId()));
-        Task savedTask = taskRepository.save(taskMapper.toEntity(request, new Task(), project));
+        Project project = getProject(request.projectId());
+        Task savedTask = taskRepository.save(taskMapper.toEntity(request, project));
         return taskMapper.toResponse(savedTask);
     }
 
@@ -41,15 +40,20 @@ public class TaskService {
                 .toList();
     }
 
-
     public TaskResponse replaceTask(Long id, TaskPutRequest request) {
+        Project project = getProject(request.projectId());
         Task taskToUpdate = getTask(id);
-        Task updatedTask = taskMapper.update(taskToUpdate, request);
+        Task updatedTask = taskMapper.update(taskToUpdate, request, project);
         return taskMapper.toResponse(taskRepository.save(updatedTask));
     }
 
     public Task getTask(Long id) {
         return taskRepository.findById(id).orElseThrow(() ->
                 new RecordNotFoundException("Task not found" + id));
+    }
+
+    public Project getProject(Long projectId) {
+        return projectRepository.findById(projectId).orElseThrow(() ->
+                new RecordNotFoundException("Project not found: " + projectId));
     }
 }
