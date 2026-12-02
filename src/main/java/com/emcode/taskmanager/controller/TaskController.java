@@ -21,8 +21,8 @@ public class TaskController {
     private final TaskService taskService;
 
     @PostMapping
-    public ResponseEntity<TaskResponse> createResponse(@Valid @RequestBody TaskCreateRequest request) {
-        TaskResponse response = taskService.createResponse(request);
+    public ResponseEntity<TaskResponse> createTask(@Valid @RequestBody TaskCreateRequest request) {
+        TaskResponse response = taskService.createTask(request);
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/api/tasks/{id}")
                 .buildAndExpand(response.id())
