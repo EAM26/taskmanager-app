@@ -4,6 +4,7 @@ import com.emcode.taskmanager.dto.TaskCreateRequest;
 import com.emcode.taskmanager.dto.TaskPutRequest;
 import com.emcode.taskmanager.dto.TaskResponse;
 import com.emcode.taskmanager.error.RecordNotFoundException;
+import com.emcode.taskmanager.error.TaskProjectOwnerMismatchException;
 import com.emcode.taskmanager.model.*;
 import com.emcode.taskmanager.service.TaskService;
 import org.junit.jupiter.api.BeforeEach;
@@ -163,11 +164,6 @@ class TaskControllerTest {
     }
     @Test
     void replaceTaskWithBlankTitleThrowsMethodArgumentNotValidException() throws Exception {
-        TaskPutRequest badPutRequest = new TaskPutRequest("   ",
-                "updated task description", TaskStatus.DOING, false, 5L);
-        TaskResponse updatedResponse = new TaskResponse(10L, "updated task title",
-                "updated task description", TaskStatus.DOING, false, 5L);
-
         mvc.perform(put("/api/tasks/{id}", 10L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
@@ -184,7 +180,33 @@ class TaskControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("title: must not be blank"))
                 .andExpect(jsonPath("$.title").value("Bad Request"))
-                .andExpect(jsonPath("$.status ").value(400));
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    void replaceTaskWithWrongProjectUserThrowsTaskProjectUserMismatchException() throws Exception {
+        TaskPutRequest badPutRequest = new TaskPutRequest("updated task title",
+                "updated task description", TaskStatus.DOING, false, 6L);
+        when(taskService.replaceTask(10L, badPutRequest)).thenThrow(new TaskProjectOwnerMismatchException());
+
+        mvc.perform(put("/api/tasks/{id}", 10L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                """
+                                           {
+                                            "title": "updated task title",
+                                            "description": "updated task description",
+                                            "status": "DOING",
+                                            "isArchived": false,
+                                            "projectId": 6
+                                           }
+                                        """
+                        ))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").
+                        value("Cannot move task to a project owned by another user"))
+                .andExpect(jsonPath("$.title").value("Bad Request"))
+                .andExpect(jsonPath("$.status").value(400));
     }
 
     @Test
@@ -195,6 +217,7 @@ class TaskControllerTest {
         when(taskService.findAll()).thenReturn(taskResponseList);
 
         mvc.perform(get("/api/tasks"))
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[*].id", containsInAnyOrder(10, 11)));
     }

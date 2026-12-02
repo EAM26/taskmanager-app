@@ -36,9 +36,6 @@ class TaskServiceTest {
     ProjectRepository projectRepository;
 
     @Mock
-    ProjectService projectService;
-
-    @Mock
     TaskMapper taskMapper;
 
     @InjectMocks
@@ -54,7 +51,6 @@ class TaskServiceTest {
     Task updatedTask;
     TaskResponse taskResponse;
     List<Task> tasks = new ArrayList<>();
-    List<TaskResponse> taskResponses = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
@@ -171,7 +167,7 @@ class TaskServiceTest {
         when(projectRepository.findById(7L)).thenReturn(Optional.of(projectSecondUser));
         when(taskRepository.findById(task.getId())).thenReturn(Optional.of(task));
 
-        TaskProjectOwnerMismatchException exception = assertThrows(TaskProjectOwnerMismatchException.class, () ->
+        assertThrows(TaskProjectOwnerMismatchException.class, () ->
                 taskService.replaceTask(task.getId(), putRequestWrongUser));
 
         verify(taskRepository, never()).save(any());
