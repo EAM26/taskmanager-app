@@ -19,6 +19,14 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(TaskProjectOwnerMismatchException.class)
+    public ProblemDetail handleTaskProjectOwnerMismatchException(TaskProjectOwnerMismatchException ex) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
         String detail = ex.getBindingResult().getFieldErrors().stream()
@@ -30,6 +38,8 @@ public class GlobalExceptionHandler {
                 detail
         );
     }
+
+
 
     @ExceptionHandler(UsernameNotUniqueException.class)
     public ProblemDetail handleUsernameNotUniqueException(UsernameNotUniqueException ex) {

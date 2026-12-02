@@ -4,6 +4,7 @@ import com.emcode.taskmanager.dto.TaskCreateRequest;
 import com.emcode.taskmanager.dto.TaskPutRequest;
 import com.emcode.taskmanager.dto.TaskResponse;
 import com.emcode.taskmanager.error.RecordNotFoundException;
+import com.emcode.taskmanager.error.TaskProjectOwnerMismatchException;
 import com.emcode.taskmanager.mapper.TaskMapper;
 import com.emcode.taskmanager.model.Project;
 import com.emcode.taskmanager.model.Task;
@@ -22,7 +23,7 @@ public class TaskService {
     private final TaskMapper taskMapper;
     private final ProjectRepository projectRepository;
 
-    public TaskResponse createResponse(TaskCreateRequest request) {
+    public TaskResponse createTask(TaskCreateRequest request) {
         Project project = getProject(request.projectId());
         Task savedTask = taskRepository.save(taskMapper.toEntity(request, project));
         return taskMapper.toResponse(savedTask);
@@ -43,16 +44,23 @@ public class TaskService {
     public TaskResponse replaceTask(Long id, TaskPutRequest request) {
         Project project = getProject(request.projectId());
         Task taskToUpdate = getTask(id);
+        checkUserMatch(project, taskToUpdate);
         Task updatedTask = taskMapper.update(taskToUpdate, request, project);
         return taskMapper.toResponse(taskRepository.save(updatedTask));
     }
 
-    public Task getTask(Long id) {
-        return taskRepository.findById(id).orElseThrow(() ->
-                new RecordNotFoundException("Task not found" + id));
+    private void checkUserMatch(Project project, Task taskToUpdate) {
+        if(!project.getUser().equals(taskToUpdate.getProject().getUser()) ){
+            throw new TaskProjectOwnerMismatchException();
+        }
     }
 
-    public Project getProject(Long projectId) {
+    private Task getTask(Long id) {
+        return taskRepository.findById(id).orElseThrow(() ->
+                new RecordNotFoundException("Task not found: " + id));
+    }
+
+    private Project getProject(Long projectId) {
         return projectRepository.findById(projectId).orElseThrow(() ->
                 new RecordNotFoundException("Project not found: " + projectId));
     }
